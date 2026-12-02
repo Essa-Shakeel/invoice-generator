@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" style="--accent:#0e7490">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice Generator · Free Open-Source Calculator</title>
+<meta name="description" content="Make a clean invoice with Canadian tax presets and print it to PDF. No signup.">
+<meta property="og:title" content="Invoice Generator">
+<meta property="og:description" content="Make a clean invoice with Canadian tax presets and print it to PDF. No signup.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://essa-shakeel.github.io/invoice-generator/">
+<meta property="og:image" content="https://essa-shakeel.github.io/invoice-generator/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://essa-shakeel.github.io/invoice-generator/assets/og.png">
+<meta name="theme-color" content="#0e7490">
+<meta name="author" content="Essa Shakeel">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e7490'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://essa-shakeel.github.io/finance-100/">Finance 100</a>
+  <span class="tag">#66 · Business & Freelance</span>
+  <a class="gh" href="https://github.com/Essa-Shakeel/invoice-generator">View source on GitHub</a>
+</div></header>
+<main class="wrap">
+  <style>
+    .invoice{background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:28px 30px;font-size:14px;line-height:1.5}
+    .invoice p{margin:0}
+    .inv-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:16px}
+    .inv-title{font-size:26px;font-weight:700;letter-spacing:.04em;text-align:right}
+    .inv-meta{display:grid;grid-template-columns:auto auto;gap:2px 14px;justify-content:end;font-size:13px}
+    .inv-meta span{color:#555}
+    .inv-from,.inv-to{white-space:pre-line}
+    .inv-to{margin:16px 0}
+    .invoice table{font-size:13.5px;margin-top:6px}
+    .invoice th{background:#f1f5f4;color:#111}
+    .invoice th,.invoice td{border-bottom:1px solid #ddd}
+    .inv-totals{margin-left:auto;width:min(340px,100%);margin-top:12px}
+    .inv-totals div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee}
+    .inv-totals .due{font-weight:700;font-size:16px;border-bottom:2px solid #111}
+    .inv-notes{margin-top:22px;font-size:13px;white-space:pre-line;color:#333}
+    .inv-notes h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#555}
+    @media print {
+      @page { size: letter; margin: 14mm; }
+      body { background: #fff; }
+      .top, .hero, .how, .foot, .tag, #inputs, .no-print, #kpis, #verdict, #results h2 { display: none !important; }
+      .wrap, main.wrap, .grid { max-width: none; margin: 0; padding: 0; display: block; }
+      #results { box-shadow: none; border: 0; padding: 0; margin: 0; }
+      .invoice { border: 0; padding: 0; box-shadow: none; }
+      .invoice th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .inv-totals .due { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      table, tr, .table-wrap { page-break-inside: avoid; }
+      .table-wrap { border: 0; overflow: visible; }
+    }
+  </style>
+  <section class="hero">
+    <h1>Invoice Generator</h1>
+    <p class="lead">Make a clean invoice with Canadian tax presets and print it to PDF. No signup.</p>
+  </section>
+
+  <div class="grid">
+    <form id="inputs" class="card" autocomplete="off" onsubmit="return false">
+      <h2>Invoice details</h2>
+      <h3>From</h3>
+      <label class="field"><span>Business name</span><input type="text" name="fromName" value="Riverside Renovations Inc."></label>
+      <label class="field"><span>Address</span><input type="text" name="fromAddr" value="1840 Riverside Dr E, Windsor ON"></label>
+      <label class="field"><span>HST number</span><input type="text" name="fromTax" value="821406738 RT0001"></label>
+      <h3>Client</h3>
+      <label class="field"><span>Client</span><input type="text" name="client" value="Maple &amp; Pine Dental"></label>
+      <label class="field"><span>Client address</span><input type="text" name="clientAddr" value="2270 Ouellette Ave, Windsor ON"></label>
+      <h3>Invoice</h3>
+      <div class="row">
+        <label class="field"><span>Invoice no.</span><input type="text" name="number" value="INV-2026-0147"></label>
+        <label class="field"><span>Issue date</span><input type="date" name="issue" value="2026-11-27"></label>
+      </div>
+      <label class="field"><span>Payment terms</span><select name="terms">
+        <option value="0">Due on receipt</option><option value="15">Net 15</option><option value="30" selected>Net 30</option><option value="60">Net 60</option>
+      </select></label>
+      <h3>Line items</h3>
+      <div id="items"></div>
+      <h3>Discount and tax</h3>
+      <div class="row">
+        <label class="field"><span>Discount</span><input type="number" name="discount" value="0" min="0" step="any"></label>
+        <label class="field"><span>Discount type</span><select name="discountType"><option value="percent" selected>% of subtotal</option><option value="amount">$ amount</option></select></label>
+      </div>
+      <label class="field"><span>Tax</span><select name="tax" id="tax"></select></label>
+      <label class="field"><span>Custom tax rate (%)</span><input type="number" name="customTax" value="0" min="0" step="any"><small>Used only when Tax is set to Custom.</small></label>
+      <h3>Notes and payment</h3>
+      <label class="field"><span>Notes</span><textarea name="notes" rows="3">Thank you for the work on the reception area. Drywall repairs carry a 12-month workmanship warranty.</textarea></label>
+      <label class="field"><span>Payment instructions</span><textarea name="payment" rows="2">e-Transfer to accounts@riversiderenovations.ca, or cheque payable to Riverside Renovations Inc.</textarea></label>
+      <div class="actions">
+        <button type="button" id="next" class="ghost">New invoice (next number)</button>
+        <button type="button" id="reset" class="ghost">Reset to example</button>
+      </div>
+    </form>
+    <section id="results" class="card" aria-live="polite">
+      <h2>Results</h2>
+      <div id="kpis" class="kpis"></div>
+      <p class="note" id="verdict"></p>
+      <div class="actions no-print"><button type="button" id="print">Print or save as PDF</button></div>
+      <article class="invoice" id="invoice" aria-label="Invoice preview">
+        <div class="inv-top">
+          <div id="from" class="inv-from"></div>
+          <div><p class="inv-title">INVOICE</p><div id="meta" class="inv-meta"></div></div>
+        </div>
+        <div id="to" class="inv-to"></div>
+        <div id="lines"></div>
+        <div id="totals" class="inv-totals"></div>
+        <div id="notes" class="inv-notes"></div>
+      </article>
+    </section>
+  </div>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <p>Each line is <code>quantity x rate</code>, rounded to the cent. The subtotal is the sum of the lines. A discount is either a percentage of the subtotal or a fixed amount, and it can never exceed the subtotal.</p>
+    <p>Tax is charged on the discounted amount: <code>tax = (subtotal - discount) x tax rate</code>. The total is the discounted amount plus tax. Due date is the issue date plus the payment terms in days.</p>
+    <p>The invoice number is kept as you type it. <strong>New invoice</strong> adds one to the last digits, so <code>INV-2026-0147</code> becomes <code>INV-2026-0148</code>. Everything you enter is saved in this browser as you type, and nothing is sent anywhere.</p>
+    <p>Printing uses the browser's print dialog. Choose Save as PDF as the destination. The form and buttons are hidden, so only the invoice is printed.</p>
+    <p>Tax presets show the combined provincial and federal rate for each province. Figures are editable; verify them for the current year. This tool does not track payments, does not file returns, and is not a substitute for accounting software.</p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  Built by <a href="https://www.essashakeel.com">Essa Shakeel</a> ·
+  <a href="https://github.com/Essa-Shakeel/invoice-generator">Source code (MIT)</a> ·
+  Part of <a href="https://essa-shakeel.github.io/finance-100/">Finance 100</a>, 100 free open-source money tools.<br>
+  Educational tool, not financial advice. Runs 100% in your browser: nothing you type is sent anywhere.
+</div></footer>
+</body>
+</html>

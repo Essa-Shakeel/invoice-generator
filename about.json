@@ -1,0 +1,11 @@
+{
+  "features": [
+    "Line items with quantity and rate, rounded to the cent",
+    "Discount as a percentage or a fixed amount, capped at the subtotal",
+    "Canadian sales tax presets for every province and territory, or a custom rate",
+    "Due date from the issue date and net 15, 30 or 60 terms",
+    "Print layout that hides the form and prints only the invoice; drafts save in your browser"
+  ],
+  "how": "Each line is `qty x rate`. Tax is `(subtotal - discount) x tax rate`, and the total is the discounted amount plus tax. The next invoice number adds one to the trailing digits of the current number.",
+  "topics": ["invoicing", "freelance", "canada-tax", "small-business", "personal-finance"]
+}

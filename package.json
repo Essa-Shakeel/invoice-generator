@@ -1,0 +1,14 @@
+{
+  "name": "invoice-generator",
+  "version": "1.0.0",
+  "description": "Make a clean invoice with Canadian tax presets and print it to PDF. No signup.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Essa Shakeel (https://www.essashakeel.com)",
+  "homepage": "https://essa-shakeel.github.io/invoice-generator/",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "start": "npx --yes serve ."
+  }
+}
